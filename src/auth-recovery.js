@@ -1,0 +1,3 @@
+﻿export async function requestRecovery(auth,email,origin){const value=email.trim();if(!value)throw new Error('Escribe tu correo electrónico.');const {error}=await auth.resetPasswordForEmail(value,{redirectTo:`${origin}/`});if(error)throw error}
+export async function changePassword(auth,password,confirmation){if(password.length<6)throw new Error('La contraseña debe tener al menos 6 caracteres.');if(password!==confirmation)throw new Error('Las contraseñas no coinciden.');const {error}=await auth.updateUser({password});if(error)throw error}
+export function recoveryEvent(event,session){return event==='PASSWORD_RECOVERY'&&Boolean(session)}

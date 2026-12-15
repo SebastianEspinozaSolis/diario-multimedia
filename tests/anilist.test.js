@@ -22,3 +22,4 @@ test('la agenda agrupa por fecha local y separa los animes sin horario',async()=
  const groups=groupAiring(entries,{10:{nextAiringEpisode:{airingAt:1800000000}},11:{nextAiringEpisode:{airingAt:1800000100}}});
  assert.equal(groups.length,2);assert.equal(groups[0].works.length,2);assert.equal(groups[1].date,null);assert.equal(groups[1].works[0].id,3);
 });
+test('la búsqueda devuelve géneros para completar la ficha',async()=>{const fetcher=async(_url,options)=>{assert.match(JSON.parse(options.body).query,/\bgenres\b/);return {ok:true,json:async()=>({data:{Page:{media:[{id:10,title:{romaji:'Ejemplo'},description:null,coverImage:{large:null},genres:['Action','Adventure']}]}}})}};const [result]=await searchAniList('Ejemplo','anime',fetcher);assert.equal(result.genre,'Acción, Aventura')});

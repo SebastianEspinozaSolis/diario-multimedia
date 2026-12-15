@@ -1,4 +1,5 @@
-﻿import { currentStatus } from './library.js';
+import { currentStatus } from './library.js';
+const genreLabels={Action:'Acción',Adventure:'Aventura',Comedy:'Comedia',Drama:'Drama',Fantasy:'Fantasía',Horror:'Terror',Mystery:'Misterio',Psychological:'Psicológico',Romance:'Romance','Sci-Fi':'Ciencia ficción','Slice of Life':'Recuentos de la vida',Sports:'Deportes',Supernatural:'Sobrenatural',Thriller:'Suspenso',Mecha:'Mecha',Music:'Música','Mahou Shoujo':'Mahō shōjo',Ecchi:'Ecchi'};
 const ENDPOINT='https://graphql.anilist.co';
 async function request(query,variables,fetcher=fetch){
  const response=await fetcher(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
@@ -6,9 +7,9 @@ async function request(query,variables,fetcher=fetch){
  const data=await response.json();if(data.errors?.length)throw new Error('AniList no pudo completar la consulta');return data.data;
 }
 export async function searchAniList(text,category,fetcher=fetch){
- const query=`query($search:String,$type:MediaType){Page(page:1,perPage:8){media(search:$search,type:$type,sort:SEARCH_MATCH){id title{romaji english} description(asHtml:false) coverImage{large}}}}`;
+ const query=`query($search:String,$type:MediaType){Page(page:1,perPage:8){media(search:$search,type:$type,sort:SEARCH_MATCH){id title{romaji english} description(asHtml:false) genres coverImage{large}}}}`;
  const data=await request(query,{search:text,type:category==='manga'?'MANGA':'ANIME'},fetcher);
- return (data.Page?.media||[]).map(m=>({anilist_id:m.id,title:m.title?.romaji||m.title?.english||'',description:(m.description||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''),cover_url:m.coverImage?.large||''}));
+ return (data.Page?.media||[]).map(m=>({anilist_id:m.id,title:m.title?.romaji||m.title?.english||'',description:(m.description||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''),cover_url:m.coverImage?.large||'',...(m.genres?.length?{genre:m.genres.map(g=>genreLabels[g]||g).join(', ')}:{})}));
 }
 export function watchingAnime(works){return works.filter(w=>w.category==='anime'&&['En progreso','Revisitando'].includes(currentStatus(w)))}
 export async function loadAiring(ids,fetcher=fetch){
