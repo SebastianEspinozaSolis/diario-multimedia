@@ -12,6 +12,14 @@ export async function searchAniList(text,category,fetcher=fetch){
  return (data.Page?.media||[]).map(m=>({anilist_id:m.id,title:m.title?.romaji||m.title?.english||'',description:(m.description||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''),cover_url:m.coverImage?.large||'',...(m.genres?.length?{genre:m.genres.map(g=>genreLabels[g]||g).join(', ')}:{})}));
 }
 export function watchingAnime(works){return works.filter(w=>w.category==='anime'&&['En progreso','Revisitando'].includes(currentStatus(w)))}
+export async function loadTodayAiring(ids,now=new Date(),fetcher=fetch){
+ const unique=[...new Set(ids.filter(Number.isInteger))], result={};
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/1000;
+ const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()/1000;
+ const query=`query($ids:[Int],$start:Int,$end:Int,$page:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(mediaId_in:$ids,airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){mediaId episode airingAt}}}`;
+ for(let i=0;i<unique.length;i+=50){let page=1,more;do{const data=await request(query,{ids:unique.slice(i,i+50),start:start-1,end,page},fetcher);for(const airing of data.Page?.airingSchedules||[])result[airing.mediaId]=airing;more=data.Page?.pageInfo?.hasNextPage;page++}while(more)}
+ return result;
+}
 export async function loadAiring(ids,fetcher=fetch){
  const unique=[...new Set(ids.filter(Number.isInteger))];const result={};
  const query=`query($ids:[Int]){Page(page:1,perPage:50){media(id_in:$ids,type:ANIME){id status nextAiringEpisode{episode airingAt}}}}`;
