@@ -16,6 +16,7 @@ create table public.experiences (
  work_id uuid not null references public.works(id) on delete cascade,
  user_id uuid not null references auth.users(id) on delete cascade,
  year integer check (year between 1800 and 2100),
+ season text check (season in ('invierno','primavera','verano','otoño')),
  status text not null default 'Completado',
  rating integer check (rating between 1 and 10), notes text,
  progress numeric check (progress >= 0),

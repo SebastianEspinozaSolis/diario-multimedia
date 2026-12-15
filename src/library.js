@@ -6,6 +6,15 @@ export function currentStatus(work) {
  const last=[...(work.experiences||[])].sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''))[0];
  return last?.status==='Abandonado'?'Dropeado':last?.status||null;
 }
+export function filterMemories(works,category='todos',year='todos',query='',season='todos') {
+ const q=query.trim().toLocaleLowerCase();
+ return works.flatMap(work=>(work.experiences||[]).map(experience=>({work,experience}))).filter(({work,experience})=>
+  (category==='todos'||work.category===category) &&
+  (year==='todos'||(year==='sin-año'?experience.year==null:String(experience.year)===year)) &&
+  (season==='todos'||(season==='sin-temporada'?!experience.season:experience.season===season)) &&
+  (!q||`${work.title} ${experience.notes||''}`.toLocaleLowerCase().includes(q))
+ ).sort((a,b)=>(b.experience.year??-Infinity)-(a.experience.year??-Infinity)||(b.experience.created_at||'').localeCompare(a.experience.created_at||''));
+}
 export function timeline(works) {
  const groups=new Map();
  for(const work of works) for(const experience of work.experiences||[]) {const key=experience.year??null; if(!groups.has(key))groups.set(key,[]); groups.get(key).push({work,experience});}

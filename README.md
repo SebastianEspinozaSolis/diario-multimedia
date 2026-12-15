@@ -44,4 +44,6 @@ npm run build
 
 Para publicar en Render, crea un **Static Site** con `npm install && npm run build` como comando de compilación y `dist` como directorio de publicación. Configura las mismas variables públicas de Supabase en Render y añade la URL publicada a la configuración de autenticación de Supabase.
 
+Si ya creaste la base de datos antes de que existiera el campo de temporada, ejecuta una vez `supabase/add-experience-season.sql` en el SQL Editor de Supabase antes de desplegar esta versión. Para proyectos nuevos basta con `supabase/schema.sql`.
+
 Las notificaciones push son opcionales y requieren una Edge Function, una tarea programada y claves VAPID. Su código de configuración se encuentra en `supabase/functions/` y `supabase/schedule-notifications.sql`.
